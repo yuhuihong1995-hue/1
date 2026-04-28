@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智慧学堂旗舰版 - 课程预约管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #e0e8f2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.12);
+            padding: 24px 28px;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            gap: 16px;
+        }
+        .logo h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1f4e6e, #2c7a5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .user-greeting {
+            background: white;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .btn-logout, .btn-secondary {
+            background: #f0f2f5;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .btn-logout { color: #b91c1c; }
+        .btn-secondary { color: #2c7da0; }
+        .btn-primary {
+            background: #1e6f5c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 48px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { background: #0f5a49; transform: translateY(-2px); }
+        .btn-sm {
+            padding: 8px 18px;
+            border-radius: 40px;
+            background: #2c7da0;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid #2c7da0;
+            color: #2c7da0;
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .login-wrapper, .register-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+        }
+        .login-card, .register-card {
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #1f3b4c;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 48px;
+            border: 1px solid #cad2db;
+            background: #fff;
+            font-size: 1rem;
+        }
+        .error-msg { color: #c0392b; margin-top: 12px; font-size: 0.9rem; }
+        .success-msg { color: #1e6f5c; margin-top: 12px; }
+
+        /* 仪表盘网格 */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 28px;
+            margin-top: 20px;
+        }
+        .section-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #1f3b4c;
+            border-left: 6px solid #2c7da0;
+            padding-left: 18px;
+            margin-bottom: 20px;
+        }
+        .student-list, .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .student-item, .user-item {
+            background: #fafcff;
+            border-radius: 24px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid #e6edf4;
+        }
+        .btn-icon {
+            background: white;
+            border: 1px solid #cbdde6;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .badge-warning { background: #ffedd5; color: #b45309; border-radius: 30px; padding: 2px 12px; font-size: 0.7rem; }
+        .reminder-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0e3ce;
+            padding: 12px 0;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2a32e6;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 60px;
+            z-index: 2100;
+            font-weight: 500;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .modal-container {
+            background: white;
+            border-radius: 40px;
+            max-width: 500px;
+            width: 90%;
+            padding: 28px;
+        }
+        hr { margin: 15px 0; border-color: #e2edf2; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .role-badge { background: #e6f4ea; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; }
+        @media (max-width: 780px) { .card { padding: 18px; } }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+    // ==================== 存储KEYS ====================
+    const STORAGE_USERS = "smart_crm_users";
+    const STORAGE_STUDENTS = "smart_crm_students";
+    const STORAGE_BOOKINGS = "smart_crm_bookings";
+
+    // ==================== 初始化数据 ====================
+    function initSystemData() {
+        // 用户表结构: { username, password, userId, role: 'admin' or 'teacher', createdAt }
+        if (!localStorage.getItem(STORAGE_USERS)) {
+            const defaultUsers = [
+                { username: "admin", password: "123456", userId: "user_001", role: "admin", createdAt: new Date().toISOString() }
+            ];
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(defaultUsers));
+        }
+        
+        if (!localStorage.getItem(STORAGE_STUDENTS)) {
+            const defaultStudentMap = {
+                "user_001": [
+                    { id: "s1001", name: "欧阳若曦", remainingHours: 12.5, phone: "13811112222", status: "active" },
+                    { id: "s1002", name: "林青璇", remainingHours: 2.0, phone: "13833334444", status: "warning" },
+                    { id: "s1003", name: "周子衡", remainingHours: 0.8, phone: "13855556666", status: "critical" }
+                ]
+            };
+            localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(defaultStudentMap));
+        } else {
+            let existing = JSON.parse(localStorage.getItem(STORAGE_STUDENTS));
+            if (!existing["user_001"]) existing["user_001"] = [];
+            localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(existing));
+        }
+
+        if (!localStorage.getItem(STORAGE_BOOKINGS)) {
+            const defaultBookingMap = {
+                "user_001": [
+                    { id: "b1", studentId: "s1001", studentName: "欧阳若曦", date: getTodayStr(), startHour: 10, duration: 1, endHour: 11, status: "confirmed", bookedAt: new Date().toISOString() }
+                ]
+            };
+            localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(defaultBookingMap));
+        } else {
+            let existingBook = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS));
+            if (!existingBook["user_001"]) existingBook["user_001"] = [];
+            localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(existingBook));
+        }
+    }
+
+    function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    // ==================== 通用函数 ====================
+    function getStudentsByUserId(userId) {
+        const raw = localStorage.getItem(STORAGE_STUDENTS);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        return data[userId] || [];
+    }
+    function saveStudentsByUserId(userId, students) {
+        const raw = localStorage.getItem(STORAGE_STUDENTS);
+        const data = raw ? JSON.parse(raw) : {};
+        data[userId] = students;
+        localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(data));
+    }
+    function getBookingsByUserId(userId) {
+        const raw = localStorage.getItem(STORAGE_BOOKINGS);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        return data[userId] || [];
+    }
+    function saveBookingsByUserId(userId, bookings) {
+        const raw = localStorage.getItem(STORAGE_BOOKINGS);
+        const data = raw ? JSON.parse(raw) : {};
+        data[userId] = bookings;
+        localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(data));
+    }
+    function generateId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+    function showToast(msg, duration = 2600) {
+        const exist = document.querySelector('.toast-msg');
+        if (exist) exist.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, duration);
+    }
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ==================== 用户管理模块 ====================
+    function getAllUsers() {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+    }
+    function saveUsers(users) {
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+    function registerUser(username, password, role = "teacher") {
+        const users = getAllUsers();
+        if (users.find(u => u.username === username)) {
+            return { success: false, msg: "用户名已存在" };
+        }
+        if (!username || username.length < 3) return { success: false, msg: "用户名至少3个字符" };
+        if (!password || password.length < 3) return { success: false, msg: "密码至少3个字符" };
+        const newUser = {
+            username,
+            password,
+            userId: generateId(),
+            role: role,
+            createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        // 为新用户初始化空的学生数据和预约数据
+        const studentMap = JSON.parse(localStorage.getItem(STORAGE_STUDENTS) || '{}');
+        if (!studentMap[newUser.userId]) studentMap[newUser.userId] = [];
+        localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(studentMap));
+        const bookingMap = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '{}');
+        if (!bookingMap[newUser.userId]) bookingMap[newUser.userId] = [];
+        localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(bookingMap));
+        return { success: true, msg: "注册成功" };
+    }
+    function deleteUserByAdmin(targetUserId, currentUserId) {
+        if (targetUserId === currentUserId) {
+            return { success: false, msg: "不能删除自己的账号" };
+        }
+        let users = getAllUsers();
+        const targetUser = users.find(u => u.userId === targetUserId);
+        if (targetUser && targetUser.role === 'admin') {
+            return { success: false, msg: "不能删除其他管理员账号" };
+        }
+        const newUsers = users.filter(u => u.userId !== targetUserId);
+        saveUsers(newUsers);
+        // 删除该用户的学生和预约数据
+        const studentMap = JSON.parse(localStorage.getItem(STORAGE_STUDENTS) || '{}');
+        delete studentMap[targetUserId];
+        localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(studentMap));
+        const bookingMap = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '{}');
+        delete bookingMap[targetUserId];
+        localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(bookingMap));
+        return { success: true, msg: "用户已删除" };
+    }
+
+    // ==================== 报表导出模块 ====================
+    function exportStudentsReport(userId) {
+        const students = getStudentsByUserId(userId);
+        const bookings = getBookingsByUserId(userId);
+        let csvRows = [["学生姓名", "剩余课时(小时)", "手机号", "状态", "最近预约日期", "总预约次数"]];
+        for (let s of students) {
+            const studentBookings = bookings.filter(b => b.studentId === s.id);
+            const lastBooking = studentBookings.sort((a,b)=>new Date(b.date) - new Date(a.date))[0];
+            const lastDate = lastBooking ? lastBooking.date : "无";
+            const totalBookings = studentBookings.length;
+            csvRows.push([s.name, s.remainingHours, s.phone, s.remainingHours<=2 ? "低课时预警" : "正常", lastDate, totalBookings]);
+        }
+        const csvContent = csvRows.map(row => row.map(cell => `"${cell}"`).join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", `students_report_${getTodayStr()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("学生报表导出成功 (CSV格式)");
+    }
+    function exportBookingsReport(userId) {
+        const bookings = getBookingsByUserId(userId);
+        let csvRows = [["学生姓名", "预约日期", "开始时间", "课时(小时)", "结束时间", "状态"]];
+        for (let b of bookings) {
+            csvRows.push([b.studentName, b.date, `${b.startHour}:00`, b.duration, `${b.endHour}:00`, b.status]);
+        }
+        const csvContent = csvRows.map(row => row.map(cell => `"${cell}"`).join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", `bookings_report_${getTodayStr()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("预约记录报表导出成功");
+    }
+
+    // ==================== 业务逻辑 (学生增删改查 + 预约) ====================
+    function addNewStudent(userId, name, phone, initHours) {
+        if (!name.trim()) { showToast("学生姓名不能为空"); return false; }
+        const students = getStudentsByUserId(userId);
+        if (students.some(s => s.name === name.trim())) { showToast("学生姓名已存在"); return false; }
+        let hours = parseFloat(initHours);
+        if (isNaN(hours) || hours < 0) hours = 0;
+        const newStudent = { id: generateId(), name: name.trim(), remainingHours: Math.round(hours * 10) / 10, phone: phone.trim() || "未填写", status: hours <= 2 ? "warning" : "active" };
+        students.push(newStudent);
+        saveStudentsByUserId(userId, students);
+        showToast(`✅ 添加学生 ${newStudent.name} 成功`);
+        renderDashboard();
+        return true;
+    }
+    function deleteStudent(userId, studentId, studentName) {
+        if (confirm(`删除 ${studentName} 及其所有预约记录？`)) {
+            let students = getStudentsByUserId(userId);
+            const newStudents = students.filter(s => s.id !== studentId);
+            saveStudentsByUserId(userId, newStudents);
+            let bookings = getBookingsByUserId(userId);
+            const newBookings = bookings.filter(b => b.studentId !== studentId);
+            saveBookingsByUserId(userId, newBookings);
+            showToast(`已删除 ${studentName}`);
+            renderDashboard();
+        }
+    }
+    function rechargeHours(studentId, studentName, currentHours, userId) {
+        let addVal = prompt(`为 ${studentName} 充值课时:`, "5");
+        if (!addVal) return;
+        let add = parseFloat(addVal);
+        if (isNaN(add) || add <= 0) { showToast("请输入正数"); return; }
+        let students = getStudentsByUserId(userId);
+        const idx = students.findIndex(s => s.id === studentId);
+        if (idx !== -1) {
+            students[idx].remainingHours = Math.round((students[idx].remainingHours + add) * 10) / 10;
+            saveStudentsByUserId(userId, students);
+            showToast(`💰 ${studentName} 充值 ${add} 小时，剩余 ${students[idx].remainingHours} 小时`);
+            renderDashboard();
+        }
+    }
+    // 预约模态框
+    function openBookingModal(studentId, studentName, remainingHours, userId) {
+        if (remainingHours <= 0) { showToast(`❌ ${studentName} 课时不足，请先储值`); return; }
+        if (window.activeModal) window.activeModal.remove();
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-overlay';
+        const today = getTodayStr();
+        modalDiv.innerHTML = `
+            <div class="modal-container">
+                <h3>📅 精准预约 · ${escapeHtml(studentName)}</h3>
+                <p>剩余课时: <strong>${remainingHours}</strong> 小时</p>
+                <div style="margin:12px 0"><label>📆 日期</label><input type="date" id="modalDate" value="${today}" min="${today}" style="width:100%; padding:12px; border-radius:48px; margin-top:6px;"></div>
+                <div class="time-picker" style="display:flex; gap:12px;">
+                    <select id="modalHour" style="flex:1; padding:12px; border-radius:48px;">
+                        ${Array.from({length:14}, (_,i)=>{let h=i+8; return `<option value="${h}">${h.toString().padStart(2,'0')}:00</option>`}).join('')}
+                    </select>
+                    <select id="modalDuration" style="flex:1; padding:12px; border-radius:48px;">
+                        <option value="1">1小时</option><option value="2">2小时</option><option value="3">3小时</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:20px;">
+                    <button id="cancelModalBtn" class="btn-outline">取消</button>
+                    <button id="confirmBookingBtn" class="btn-primary" style="width:auto;">确认预约</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        window.activeModal = modalDiv;
+        const close = () => { if(window.activeModal) window.activeModal.remove(); window.activeModal = null; };
+        document.getElementById('cancelModalBtn').onclick = close;
+        document.getElementById('confirmBookingBtn').onclick = () => {
+            const selectedDate = document.getElementById('modalDate').value;
+            const startHour = parseInt(document.getElementById('modalHour').value);
+            const duration = parseInt(document.getElementById('modalDuration').value);
+            if (!selectedDate) { showToast("请选择日期"); return; }
+            if (duration > remainingHours) { showToast(`课时不足，需要 ${duration} 小时`); return; }
+            let bookings = getBookingsByUserId(userId);
+            if (bookings.find(b => b.studentId === studentId && b.date === selectedDate && b.startHour === startHour)) {
+                showToast("该时段已有预约，请调整时间"); return;
+            }
+            let students = getStudentsByUserId(userId);
+            const stuIdx = students.findIndex(s => s.id === studentId);
+            if (stuIdx === -1) { showToast("学生不存在"); close(); return; }
+            students[stuIdx].remainingHours = Math.round((students[stuIdx].remainingHours - duration) * 10) / 10;
+            saveStudentsByUserId(userId, students);
+            const newBooking = { id: generateId(), studentId, studentName, date: selectedDate, startHour, duration, endHour: startHour + duration, bookedAt: new Date().toISOString(), status: "confirmed" };
+            bookings.push(newBooking);
+            saveBookingsByUserId(userId, bookings);
+            showToast(`✅ 预约成功 ${selectedDate} ${startHour}:00 上课 ${duration}h`);
+            close();
+            renderDashboard();
+        };
+    }
+
+    // ==================== 渲染主界面 ====================
+    let currentUser = null;
+    const appRoot = document.getElementById('app');
+
+    function renderDashboard() {
+        if (!currentUser) { renderLogin(); return; }
+        const userId = currentUser.userId;
+        const isAdmin = currentUser.role === 'admin';
+        let students = getStudentsByUserId(userId);
+        let bookings = getBookingsByUserId(userId);
+        const reminders = students.filter(s => s.remainingHours <= 2);
+        
+        // 学生列表HTML
+        let studentsHtml = students.map(s => `
+            <div class="student-item">
+                <div><div class="student-name">${escapeHtml(s.name)}</div><div style="font-size:12px;">📞 ${escapeHtml(s.phone)}</div></div>
+                <div class="flex-between" style="gap:8px;"><span class="badge-warning" style="background:#2c7da0; color:white;">⏱️ ${s.remainingHours}h</span>${s.remainingHours<=2 ? '<span class="badge-warning">⚠️续费预警</span>' : ''}</div>
+                <div class="student-actions">
+                    <button class="btn-icon book" data-id="${s.id}" data-name="${escapeHtml(s.name)}" data-hours="${s.remainingHours}">📖预约</button>
+                    <button class="btn-icon recharge" data-id="${s.id}" data-name="${escapeHtml(s.name)}">💰储值</button>
+                    <button class="btn-icon delete-student" data-id="${s.id}" data-name="${escapeHtml(s.name)}">🗑️删除</button>
+                </div>
+            </div>`).join('');
+        if(students.length===0) studentsHtml = "<div style='padding:20px;text-align:center'>暂无学生，请添加</div>";
+        
+        // 预约记录
+        const sortedBookings = [...bookings].reverse().slice(0,6);
+        const bookingsHtml = sortedBookings.map(b => `<div style="background:#f5fafd; margin-bottom:8px; padding:10px; border-radius:20px; display:flex; justify-content:space-between;"><span><strong>${escapeHtml(b.studentName)}</strong> ${b.date} ${b.startHour}:00-${b.endHour}:00 (${b.duration}h)</span><button class="btn-icon" data-cancel="${b.id}">取消</button></div>`).join('');
+        
+        // 用户管理模块 (仅admin可见)
+        let userManagementHtml = '';
+        if (isAdmin) {
+            const allUsers = getAllUsers();
+            const userItems = allUsers.map(u => `
+                <div class="user-item">
+                    <div><strong>${escapeHtml(u.username)}</strong><div class="role-badge" style="margin-top:4px;">${u.role === 'admin' ? '管理员' : '教师'}</div></div>
+                    <div style="font-size:12px;">${new Date(u.createdAt).toLocaleDateString()}</div>
+                    <div><button class="btn-icon delete-user" data-id="${u.userId}" data-name="${escapeHtml(u.username)}" ${u.userId === currentUser.userId ? 'disabled style="opacity:0.5"' : ''}>删除</button></div>
+                </div>`).join('');
+            userManagementHtml = `<div class="card" style="margin-top:28px;"><div class="section-title">👥 用户管理 (仅管理员)</div><div class="user-list">${userItems}</div><div style="margin-top:16px;"><button id="gotoRegisterBtn" class="btn-sm">➕ 添加新用户</button></div></div>`;
+        }
+
+        const mainHtml = `
+            <div class="header">
+                <div class="logo"><h1>🎯 智慧学堂旗舰版</h1><p>整点预约 | 用户管理 | 报表导出</p></div>
+                <div class="user-greeting"><span>👋 ${currentUser.username} (${currentUser.role === 'admin' ? '管理员' : '教师'})</span><button id="exportStudentsBtn" class="btn-secondary">📊 导出学生报表</button><button id="exportBookingsBtn" class="btn-secondary">📋 导出预约报表</button><button id="logoutBtn" class="btn-logout">退出</button></div>
+            </div>
+            <div class="dashboard">
+                <div class="card"><div class="section-title">👩‍🎓 学生管理 & 剩余时长</div><div class="add-student-form" style="background:#f4f9fe; border-radius:28px; padding:16px; margin-bottom:20px;"><div style="font-weight:600;">➕ 新增学生</div><div class="form-row" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><input type="text" id="newStudentName" placeholder="姓名"><input type="text" id="newStudentPhone" placeholder="手机号"><input type="number" id="newStudentHours" placeholder="初始课时" value="0" step="0.5"><button id="addStudentBtn" class="btn-sm">添加</button></div></div><div class="student-list">${studentsHtml}</div></div>
+                <div class="card"><div class="section-title">📆 精准预约 & 记录</div><p style="background:#eef3fc; padding:8px; border-radius:60px; font-size:0.8rem;">⏰ 整点开始，最低1小时，自动扣课时</p><div class="sub-title" style="margin:15px 0 8px;">📋 最近预约</div><div style="max-height:280px; overflow-y:auto;">${bookingsHtml || '暂无预约'}</div></div>
+                <div class="card"><div class="section-title">🔔 续费预警</div>${reminders.map(r => `<div class="reminder-item"><span><strong>${escapeHtml(r.name)}</strong> 剩余 ${r.remainingHours} 小时</span><button class="btn-icon recharge" data-id="${r.id}" data-name="${escapeHtml(r.name)}">续费</button></div>`).join('') || '<div style="padding:16px;text-align:center;">✅ 所有学生课时充足</div>'}</div>
+            </div>
+            ${userManagementHtml}
+        `;
+        appRoot.innerHTML = mainHtml;
+        
+        // 绑定事件
+        document.getElementById('logoutBtn')?.addEventListener('click', () => { currentUser = null; renderLogin(); });
+        document.getElementById('addStudentBtn')?.addEventListener('click', () => { const name=document.getElementById('newStudentName').value.trim(), phone=document.getElementById('newStudentPhone').value.trim(), hours=document.getElementById('newStudentHours').value; if(name) addNewStudent(userId, name, phone, hours); else showToast("请输入姓名"); });
+        document.getElementById('exportStudentsBtn')?.addEventListener('click', () => exportStudentsReport(userId));
+        document.getElementById('exportBookingsBtn')?.addEventListener('click', () => exportBookingsReport(userId));
+        if(isAdmin) document.getElementById('gotoRegisterBtn')?.addEventListener('click', () => renderRegister());
+        
+        document.querySelectorAll('.btn-icon.book').forEach(btn => btn.addEventListener('click', (e) => { const id=btn.dataset.id, name=btn.dataset.name, hours=parseFloat(btn.dataset.hours); openBookingModal(id, name, hours, userId); }));
+        document.querySelectorAll('.btn-icon.recharge').forEach(btn => btn.addEventListener('click', (e) => { const id=btn.dataset.id, name=btn.dataset.name, studentsArr=getStudentsByUserId(userId), stu=studentsArr.find(s=>s.id===id); if(stu) rechargeHours(id, name, stu.remainingHours, userId); }));
+        document.querySelectorAll('.btn-icon.delete-student').forEach(btn => btn.addEventListener('click', (e) => { const id=btn.dataset.id, name=btn.dataset.name; deleteStudent(userId, id, name); }));
+        document.querySelectorAll('[data-cancel]').forEach(btn => btn.addEventListener('click', (e) => { const bid=btn.dataset.cancel; let bookingsArr=getBookingsByUserId(userId); const target=bookingsArr.find(b=>b.id===bid); if(target && confirm(`取消预约，返还课时？`)){ let studentsArr=getStudentsByUserId(userId); const idx=studentsArr.findIndex(s=>s.id===target.studentId); if(idx!==-1) studentsArr[idx].remainingHours+=target.duration; saveStudentsByUserId(userId, studentsArr); const newBook=bookingsArr.filter(b=>b.id!==bid); saveBookingsByUserId(userId, newBook); showToast("已取消并返还课时"); renderDashboard(); } }));
+        if(isAdmin) document.querySelectorAll('.delete-user').forEach(btn => btn.addEventListener('click', (e) => { const uid=btn.dataset.id, uname=btn.dataset.name; if(confirm(`确认删除用户 ${uname} 及其所有数据？`)){ const res=deleteUserByAdmin(uid, currentUser.userId); showToast(res.msg); if(res.success && uid===currentUser.userId){ currentUser=null; renderLogin(); } else renderDashboard(); } }));
+    }
+
+    function renderLogin() {
+        appRoot.innerHTML = `<div class="login-wrapper"><div class="card login-card"><h2>📘 课程管家 · 旗舰版</h2><p style="margin-bottom:24px;">整点预约 | 用户管理 | 报表导出</p><div class="input-group"><label>用户名</label><input id="uname" value="admin"></div><div class="input-group"><label>密码</label><input type="password" id="pwd" value="123456"></div><button id="loginBtn" class="btn-primary">登录</button><div id="loginErr" class="error-msg"></div><div style="margin-top:20px;"><button id="toRegisterBtn" class="btn-outline">注册新账号</button></div><div style="margin-top:16px; font-size:12px;">演示: admin/123456 (管理员)</div></div></div>`;
+        document.getElementById('loginBtn').onclick = () => { const uname=document.getElementById('uname').value.trim(), pwd=document.getElementById('pwd').value.trim(); const users=getAllUsers(); const found=users.find(u=>u.username===uname && u.password===pwd); if(found){ currentUser={username:found.username, userId:found.userId, role:found.role}; renderDashboard(); showToast(`欢迎，${uname}`); } else document.getElementById('loginErr').innerText="账号或密码错误"; };
+        document.getElementById('toRegisterBtn').onclick = () => renderRegister();
+    }
+    function renderRegister() {
+        appRoot.innerHTML = `<div class="register-wrapper"><div class="card register-card"><h2>📝 注册新账号</h2><div class="input-group"><label>用户名 (至少3位)</label><input id="regUser" placeholder="用户名"></div><div class="input-group"><label>密码 (至少3位)</label><input type="password" id="regPwd" placeholder="密码"></div><div class="input-group"><label>角色</label><select id="regRole"><option value="teacher">教师</option><option value="admin">管理员 (谨慎选择)</option></select></div><button id="doRegisterBtn" class="btn-primary">立即注册</button><div id="regMsg" class="error-msg"></div><div style="margin-top:16px;"><button id="backLoginBtn" class="btn-outline">返回登录</button></div></div></div>`;
+        document.getElementById('doRegisterBtn').onclick = () => { const uname=document.getElementById('regUser').value.trim(), pwd=document.getElementById('regPwd').value.trim(), role=document.getElementById('regRole').value; const res=registerUser(uname, pwd, role); if(res.success){ showToast(res.msg); renderLogin(); } else document.getElementById('regMsg').innerText=res.msg; };
+        document.getElementById('backLoginBtn').onclick = () => renderLogin();
+    }
+
+    initSystemData();
+    currentUser = null;
+    renderLogin();
+</script>
+</body>
+</html>
